@@ -25,7 +25,7 @@ class PrinterProbe:
         self.x_offset = config.getfloat("x_offset", 0.0)
         self.y_offset = config.getfloat("y_offset", 0.0)
         self.z_offset = config.getfloat("z_offset")
-        self.drop_first_result = config.getboolean("drop_first_result", False)
+        self.drop_samples = config.getint("drop_samples", 0)
         self.probe_calibrate_z = 0.0
         self.multi_probe_pending = False
         self.last_state = False
@@ -197,10 +197,8 @@ class PrinterProbe:
         return self._calc_mean(z_sorted[middle - 1 : middle + 1])
 
     @property
-    def _drop_first_result(self):
-        if hasattr(self, "drop_first_result"):
-            return self.drop_first_result
-        return False
+    def _drop_samples(self):
+        return getattr(self, "drop_samples", 0)
 
     def run_probe(self, gcmd):
         speed = gcmd.get_float("PROBE_SPEED", self.speed, above=0.0)
@@ -222,13 +220,10 @@ class PrinterProbe:
         probexy = self.printer.lookup_object("toolhead").get_position()[:2]
         retries = 0
         positions = []
-
-        first_probe = True
         while len(positions) < sample_count:
             # Probe position
             pos = self._probe(speed)
-            if self._drop_first_result and first_probe:
-                first_probe = False
+            if len(positions) < self.drop_samples:
                 liftpos = [None, None, pos[2] + sample_retract_dist]
                 self._move(liftpos, lift_speed)
                 continue
@@ -302,12 +297,10 @@ class PrinterProbe:
         # Probe bed sample_count times
         self.multi_probe_begin(always_restore_toolhead=True)
         positions = []
-
-        first_probe = True
         while len(positions) < sample_count:
             # Probe position
             pos = self._probe(speed)
-            if self._drop_first_result and first_probe:
+            if len(positions) < self.drop_samples:
                 first_probe = False
                 liftpos = [None, None, pos[2] + sample_retract_dist]
                 self._move(liftpos, lift_speed)

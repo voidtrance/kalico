@@ -1,4 +1,4 @@
-# Test case for probe:drop_first_result support
+# Test case for probe:drop_samples support
 CONFIG gcode_jinja2_ext_do.cfg
 DICTIONARY atmega2560.dict
 

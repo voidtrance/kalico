@@ -1,5 +1,5 @@
-# Test case for probe:drop_first_result support
-CONFIG probe_drop_first_result.cfg
+# Test case for probe:drop_samples support
+CONFIG probe_drop_samples.cfg
 DICTIONARY atmega2560.dict
 
 # Start by homing the printer.
